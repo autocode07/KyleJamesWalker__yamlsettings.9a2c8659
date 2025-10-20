@@ -14,59 +14,9 @@ class YAMLDict(collections.OrderedDict):
         https://github.com/mk-fg/layered-yaml-attrdict-config
     '''
 
-    def __init__(self, *args, **kwargs):
-        super(YAMLDict, self).__init__(*args, **kwargs)
-        # Reset types of all sub-nodes through the hierarchy
-        self.update(self)
-
-    def __getattribute__(self, k):
-        try:
-            return super(YAMLDict, self).__getattribute__(k)
-        except AttributeError:
-            try:
-                return self[k]
-            except KeyError:
-                raise AttributeError
-
-    def __setattr__(self, k, v):
-        if k.startswith('_OrderedDict__'):
-            return super(YAMLDict, self).__setattr__(k, v)
-        self[k] = v
-
-    def __str__(self):
-        return dump(self, stream=None, default_flow_style=False)
-
     def __repr__(self):
         return '{' + ', '.join(['{0}: {1}'.format(repr(k), repr(v))
                                for k, v in self.items()]) + '}'
-
-    def __dir__(self):
-        return self.keys()
-
-    def traverse(self, callback):
-        ''' Traverse through all keys and values (in-order)
-            and replace keys and values with the return values
-            from the callback function.
-        '''
-        def _traverse_node(path, node, callback):
-            ret_val = callback(path, node)
-            if ret_val is not None:
-                # replace node with the return value
-                node = ret_val
-            else:
-                # traverse deep into the hierarchy
-                if isinstance(node, YAMLDict):
-                    for k, v in node.items():
-                        node[k] = _traverse_node(path + [k], v,
-                                                 callback)
-                elif isinstance(node, list):
-                    for i, v in enumerate(node):
-                        node[i] = _traverse_node(path + ['[{0}]'.format(i)], v,
-                                                 callback)
-                else:
-                    pass
-            return node
-        _traverse_node([], self, callback)
 
     def update(self, yaml_dict):
         ''' Update the content (i.e. keys and values) with yaml_dict.
@@ -107,20 +57,70 @@ class YAMLDict(collections.OrderedDict):
         clone.update(self)
         return clone
 
-    def rebase(self, yaml_dict):
-        ''' Use yaml_dict as self's new base and update with existing
-            reverse of update.
-        '''
-        base = yaml_dict.clone()
-        base.update(self)
-        self.clear()
-        self.update(base)
+    def __init__(self, *args, **kwargs):
+        """TODO: Implement this function"""
+        pass
+
+    def __dir__(self):
+        return self.keys()
 
     def limit(self, keys):
         ''' Remove all keys other than the keys specified.
         '''
         if not isinstance(keys, list) and not isinstance(keys, tuple):
             keys = [keys]
+        remove_keys = [k for k in self.keys() if k not in keys]
+        for k in remove_keys:
+            self.pop(k)
+
+    def __getattribute__(self, k):
+        try:
+            return super(YAMLDict, self).__getattribute__(k)
+        except AttributeError:
+            try:
+                return self[k]
+            except KeyError:
+                raise AttributeError
+
+    def __str__(self):
+        return dump(self, stream=None, default_flow_style=False)
+
+    def __setattr__(self, k, v):
+        if k.startswith('_OrderedDict__'):
+            return super(YAMLDict, self).__setattr__(k, v)
+        self[k] = v
+
+    def rebase(self, yaml_dict):
+        """ Use yaml_dict as self's new base and update with existing
+            reverse of update.
+        """
+        """TODO: Implement this function"""
+        pass
+
+    def traverse(self, callback):
+        ''' Traverse through all keys and values (in-order)
+            and replace keys and values with the return values
+            from the callback function.
+        '''
+        def _traverse_node(path, node, callback):
+            ret_val = callback(path, node)
+            if ret_val is not None:
+                # replace node with the return value
+                node = ret_val
+            else:
+                # traverse deep into the hierarchy
+                if isinstance(node, YAMLDict):
+                    for k, v in node.items():
+                        node[k] = _traverse_node(path + [k], v,
+                                                 callback)
+                elif isinstance(node, list):
+                    for i, v in enumerate(node):
+                        node[i] = _traverse_node(path + ['[{0}]'.format(i)], v,
+                                                 callback)
+                else:
+                    pass
+            return node
+        _traverse_node([], self, callback)
         remove_keys = [k for k in self.keys() if k not in keys]
         for k in remove_keys:
             self.pop(k)
