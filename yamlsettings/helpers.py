@@ -76,14 +76,14 @@ class YamlSettings(object):
                  single_section_load=False):
         defaults = registry.load(default_settings)
 
-        if override_envs and envs_override_defaults_only:
-            if default_section:
-                prefix = default_section
-                section = defaults[default_section]
-            else:
-                prefix = ""
-                section = defaults
-            update_from_env(section, prefix)
+    def get_settings(self, section_name=None):
+        if section_name is None:
+            pass
+
+        if section_name is None:
+            return self.settings
+        else:
+            return self.settings[section_name]
         self.cur_section = default_section
 
         if default_section is None:
