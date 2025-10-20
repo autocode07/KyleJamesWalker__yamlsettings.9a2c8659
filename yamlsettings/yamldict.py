@@ -67,7 +67,6 @@ class YAMLDict(collections.OrderedDict):
                     pass
             return node
         _traverse_node([], self, callback)
-
     def update(self, yaml_dict):
         ''' Update the content (i.e. keys and values) with yaml_dict.
         '''
@@ -80,8 +79,6 @@ class YAMLDict(collections.OrderedDict):
                     new_node = YAMLDict()
                 else:
                     new_node = base_node
-                for k, v in update_node.items():
-                    new_node[k] = _update_node(new_node.get(k), v)
             elif isinstance(update_node, list) or isinstance(
                 update_node, tuple
             ):
@@ -98,6 +95,7 @@ class YAMLDict(collections.OrderedDict):
         if not (isinstance(yaml_dict, YAMLDict) or
                 isinstance(yaml_dict, dict)):
             yaml_dict = YAMLDict(yaml_dict)
+        _update_node(self, yaml_dict)
         _update_node(self, yaml_dict)
 
     def clone(self):
