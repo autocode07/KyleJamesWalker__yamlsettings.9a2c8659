@@ -15,9 +15,8 @@ class YAMLDict(collections.OrderedDict):
     '''
 
     def __init__(self, *args, **kwargs):
-        super(YAMLDict, self).__init__(*args, **kwargs)
-        # Reset types of all sub-nodes through the hierarchy
-        self.update(self)
+        """TODO: Implement this function"""
+        pass
 
     def __getattribute__(self, k):
         try:
@@ -100,27 +99,21 @@ class YAMLDict(collections.OrderedDict):
             yaml_dict = YAMLDict(yaml_dict)
         _update_node(self, yaml_dict)
 
-    def clone(self):
-        ''' Creates and returns a new copy of self.
-        '''
-        clone = YAMLDict()
-        clone.update(self)
-        return clone
-
     def rebase(self, yaml_dict):
-        ''' Use yaml_dict as self's new base and update with existing
+        """ Use yaml_dict as self's new base and update with existing
             reverse of update.
-        '''
-        base = yaml_dict.clone()
-        base.update(self)
-        self.clear()
-        self.update(base)
+        """
+        """TODO: Implement this function"""
+        pass
 
     def limit(self, keys):
         ''' Remove all keys other than the keys specified.
         '''
         if not isinstance(keys, list) and not isinstance(keys, tuple):
             keys = [keys]
+        remove_keys = [k for k in self.keys() if k not in keys]
+        for k in remove_keys:
+            self.pop(k)
         remove_keys = [k for k in self.keys() if k not in keys]
         for k in remove_keys:
             self.pop(k)
