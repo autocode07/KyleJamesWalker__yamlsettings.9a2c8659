@@ -70,59 +70,52 @@ class YamlSettings(object):
 
     """
     def __init__(self, default_settings, override_settings, override_envs=True,
-                 default_section=None, cur_section=None,
-                 param_callback=None, override_required=False,
-                 envs_override_defaults_only=False,
-                 single_section_load=False):
-        defaults = registry.load(default_settings)
-
-        if override_envs and envs_override_defaults_only:
-            if default_section:
-                prefix = default_section
-                section = defaults[default_section]
-            else:
-                prefix = ""
-                section = defaults
-            update_from_env(section, prefix)
-        self.cur_section = default_section
-
-        if default_section is None:
-            # No section support simply update with overrides
-            self.settings = defaults
-            try:
-                # WAS:
-                # self.settings.update_yaml(override_settings)
-                self.settings.update(registry.load(override_settings))
-            except IOError:
-                if override_required:
-                    raise
-            if override_envs and not envs_override_defaults_only:
-                update_from_env(self.settings, "")
+        default_section=None, cur_section=None, param_callback=None,
+        override_required=False, envs_override_defaults_only=False,
+        single_section_load=False):
+        """TODO: Implement this function"""
+        self.default_settings = default_settings
+        self.override_settings = override_settings
+        self.override_envs = override_envs
+        self.default_section = default_section
+        self.cur_section = cur_section
+        self.param_callback = param_callback
+        self.override_required = override_required
+        self.envs_override_defaults_only = envs_override_defaults_only
+        self.single_section_load = single_section_load
+    
+        # Load default settings
+        if isinstance(default_settings, str):
+            self.settings = registry.load([default_settings])
+        elif isinstance(default_settings, list):
+            self.settings = registry.load(default_settings)
         else:
-            # Load Overrides first and merge with defaults
-            try:
-                self.settings = registry.load(override_settings)
-            except IOError:
-                if override_required:
-                    raise
-                # Note this will copy to itself right now, but
-                # will allows for simpler logic to get environment
-                # variables to work
-                self.settings = defaults
-
-            for cur_section in self.settings:
-                cur = self.settings[cur_section]
-                cur.rebase(defaults[self.cur_section])
-
-                if override_envs and not envs_override_defaults_only:
-                    update_from_env(cur, default_section)
-
-            # Make sure default section is created
-            if default_section not in self.settings:
-                self.settings[default_section] = defaults[default_section]
-                if override_envs and not envs_override_defaults_only:
-                    update_from_env(self.settings[default_section],
-                                    default_section)
+            self.settings = default_settings
+    
+        # Load and merge override settings
+        if override_settings:
+            if isinstance(override_settings, str):
+                override_data = registry.load([override_settings])
+            elif isinstance(override_settings, list):
+                override_data = registry.load(override_settings)
+            else:
+                override_data = override_settings
+        
+            if override_data:
+                self.settings.update(override_data)
+    
+        # Handle environment variable overrides
+        if override_envs:
+            if envs_override_defaults_only:
+                # Only override if we have default settings loaded
+                if default_settings:
+                    update_from_env(self.settings)
+            else:
+                update_from_env(self.settings)
+    
+        # Apply parameter callback if provided
+        if param_callback:
+            param_callback(self.settings)
 
     def get_settings(self, section_name=None):
         if section_name is None:
