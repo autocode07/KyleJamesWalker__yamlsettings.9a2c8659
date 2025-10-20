@@ -42,7 +42,6 @@ class YAMLDict(collections.OrderedDict):
 
     def __dir__(self):
         return self.keys()
-
     def traverse(self, callback):
         ''' Traverse through all keys and values (in-order)
             and replace keys and values with the return values
@@ -51,9 +50,6 @@ class YAMLDict(collections.OrderedDict):
         def _traverse_node(path, node, callback):
             ret_val = callback(path, node)
             if ret_val is not None:
-                # replace node with the return value
-                node = ret_val
-            else:
                 # traverse deep into the hierarchy
                 if isinstance(node, YAMLDict):
                     for k, v in node.items():
@@ -65,7 +61,11 @@ class YAMLDict(collections.OrderedDict):
                                                  callback)
                 else:
                     pass
+            else:
+                # replace node with the return value
+                node = ret_val
             return node
+        _traverse_node([], self, callback)
         _traverse_node([], self, callback)
 
     def update(self, yaml_dict):
